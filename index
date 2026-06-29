@@ -1,0 +1,1333 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KasKelas - Aplikasi Kas Kelas Modern</title>
+    <!-- Tailwind CSS for rich, modern styles -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts for premium typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome for clean semantic icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Custom configuration for styling and themes -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#f0fdf4',
+                            100: '#dcfce7',
+                            500: '#22c55e',
+                            600: '#16a34a',
+                            700: '#15803d',
+                            900: '#14532d',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Smooth transitions */
+        .transition-all-300 {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        /* Custom scrollbar for better visual integration */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f5f9;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans min-h-screen flex flex-col antialiased">
+
+    <!-- NAVIGATION BAR -->
+    <nav class="bg-white border-b border-slate-100 sticky top-0 z-40 shadow-sm backdrop-blur-md bg-white/95">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16 items-center">
+                <div class="flex items-center space-x-3">
+                    <div class="bg-gradient-to-tr from-emerald-500 to-green-600 p-2.5 rounded-xl text-white shadow-md shadow-emerald-200">
+                        <i class="fa-solid fa-wallet text-xl"></i>
+                    </div>
+                    <div>
+                        <span class="text-xl font-extrabold bg-gradient-to-r from-emerald-600 to-green-500 bg-clip-text text-transparent">XI RPL </span>
+                        <p class="text-[10px] text-slate-400 font-medium tracking-wider uppercase -mt-1">Manajer Keuangan & Pengeluaran Kas Kelas</p>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-2">
+                    <button onclick="openExportModal()" class="flex items-center space-x-1.5 px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-lg transition-all">
+                        <i class="fa-solid fa-file-export"></i>
+                        <span class="hidden md:inline">Ekspor Data</span>
+                    </button>
+                    <button onclick="triggerResetConfirmation()" class="flex items-center space-x-1.5 px-3 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-semibold rounded-lg transition-all">
+                        <i class="fa-solid fa-rotate-left"></i>
+                        <span class="hidden md:inline">Reset Data</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- MAIN WORKSPACE -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+        
+        <!-- FINANCIAL OVERVIEW CARDS (UPDATED FOR SALDO & EXPENSES) -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <!-- Card: Active Balance (Saldo Aktif) -->
+            <div class="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm flex items-center justify-between hover:shadow-md transition-all-300 group">
+                <div class="space-y-1">
+                    <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Saldo Aktif (Kas Bersih)</span>
+                    <h3 id="statActiveBalance" class="text-2xl font-extrabold text-slate-900">Rp 0</h3>
+                    <p class="text-[11px] text-slate-500 flex items-center gap-1">
+                        Total Pemasukan: <span id="statTotalPemasukan" class="text-emerald-600 font-semibold">Rp 0</span>
+                    </p>
+                </div>
+                <div class="p-3 bg-emerald-50 text-emerald-600 rounded-2xl group-hover:bg-emerald-500 group-hover:text-white transition-all-300">
+                    <i class="fa-solid fa-scale-balanced text-2xl"></i>
+                </div>
+            </div>
+
+            <!-- Card: Total Expenses (Total Pengeluaran) -->
+            <div class="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm flex items-center justify-between hover:shadow-md transition-all-300 group">
+                <div class="space-y-1">
+                    <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Total Pengeluaran</span>
+                    <h3 id="statTotalExpenses" class="text-2xl font-extrabold text-slate-900">Rp 0</h3>
+                    <p class="text-[11px] text-slate-500 flex items-center gap-1">
+                        Dana keluar untuk <span id="statExpenseCount" class="text-rose-500 font-semibold">0 kegiatan</span>
+                    </p>
+                </div>
+                <div class="p-3 bg-rose-50 text-rose-600 rounded-2xl group-hover:bg-rose-500 group-hover:text-white transition-all-300">
+                    <i class="fa-solid fa-file-invoice text-2xl"></i>
+                </div>
+            </div>
+
+            <!-- Card: Total Unpaid (Tunggakan) -->
+            <div class="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm flex items-center justify-between hover:shadow-md transition-all-300 group">
+                <div class="space-y-1">
+                    <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Total Tunggakan</span>
+                    <h3 id="statTotalUnpaid" class="text-2xl font-extrabold text-slate-900">Rp 0</h3>
+                    <p id="progressBarContainer" class="text-xs text-slate-500 mt-1 space-y-1">
+                        <!-- Progress bar injected dynamically -->
+                    </p>
+                </div>
+                <div class="p-3 bg-amber-50 text-amber-600 rounded-2xl group-hover:bg-amber-500 group-hover:text-white transition-all-300">
+                    <i class="fa-solid fa-file-invoice-dollar text-2xl"></i>
+                </div>
+            </div>
+
+            <!-- Card: Target / Settings Overview -->
+            <div class="bg-white p-5 rounded-2xl border border-slate-100 shadow-sm flex items-center justify-between hover:shadow-md transition-all-300 group">
+                <div class="space-y-1">
+                    <span class="text-xs font-bold text-slate-400 uppercase tracking-wider">Aturan Kas Aktif</span>
+                    <h3 id="statCashDay" class="text-lg font-extrabold text-slate-800">Hari Jum'at</h3>
+                    <p class="text-xs text-slate-500">
+                        Target per siswa: <span id="statTargetPerSiswa" class="font-semibold text-slate-700">Rp 0</span>
+                    </p>
+                </div>
+                <div class="p-3 bg-indigo-50 text-indigo-600 rounded-2xl group-hover:bg-indigo-500 group-hover:text-white transition-all-300">
+                    <i class="fa-solid fa-calendar-day text-2xl"></i>
+                </div>
+            </div>
+        </div>
+
+        <!-- TABS FOR SWITCHING VIEWPORTS -->
+        <div class="flex border-b border-slate-200">
+            <button onclick="switchTab('siswa')" id="tabBtnSiswa" class="px-6 py-3 border-b-2 border-emerald-500 text-emerald-600 font-bold text-sm transition-all flex items-center gap-2">
+                <i class="fa-solid fa-users"></i> Keuangan & Data Siswa
+            </button>
+            <button onclick="switchTab('pengeluaran')" id="tabBtnPengeluaran" class="px-6 py-3 border-b-2 border-transparent text-slate-500 hover:text-slate-700 font-semibold text-sm transition-all flex items-center gap-2">
+                <i class="fa-solid fa-receipt"></i> Catatan Pengeluaran Kas
+            </button>
+        </div>
+
+        <!-- VIEW 1: DATA SISWA & PEMASUKAN -->
+        <div id="viewSiswa" class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <!-- Left Side: Inputs & Settings -->
+            <div class="space-y-6">
+                <!-- Aturan & Target Hari Kas -->
+                <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm space-y-4">
+                    <div class="flex items-center space-x-2 pb-3 border-b border-slate-50">
+                        <i class="fa-solid fa-sliders text-emerald-500"></i>
+                        <h4 class="font-bold text-slate-800">Pengaturan Aturan Kas</h4>
+                    </div>
+                    <div class="space-y-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-500 mb-1" for="inputHariKas">
+                                Hari Penarikan Kas:
+                            </label>
+                            <select id="inputHariKas" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition-all">
+                                <option value="Senin">Senin</option>
+                                <option value="Selasa">Selasa</option>
+                                <option value="Rabu">Rabu</option>
+                                <option value="Kamis">Kamis</option>
+                                <option value="Jumat" selected>Jum'at</option>
+                                <option value="Sabtu">Sabtu</option>
+                                <option value="Setiap Hari">Setiap Hari</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-500 mb-1" for="inputTargetKas">
+                                Nominal Target per Siswa (Rp):
+                            </label>
+                            <input type="number" id="inputTargetKas" value="20000" min="0" step="1" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition-all" placeholder="Contoh: 20000">
+                        </div>
+                        <button onclick="saveGlobalSettings()" class="w-full py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs rounded-xl transition-all shadow-md shadow-emerald-100 hover:shadow-lg">
+                            <i class="fa-solid fa-circle-check mr-1.5"></i>Simpan Aturan Kas
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Tambah / Edit Siswa Baru -->
+                <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm space-y-4">
+                    <div class="flex items-center space-x-2 pb-3 border-b border-slate-50">
+                        <i class="fa-solid fa-user-plus text-emerald-500"></i>
+                        <h4 id="formSiswaTitle" class="font-bold text-slate-800">Tambah Data Siswa</h4>
+                    </div>
+                    <form id="studentForm" onsubmit="handleFormSubmit(event)" class="space-y-3.5">
+                        <input type="hidden" id="studentEditId">
+                        
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-500 mb-1" for="studentAbsen">
+                                Nomor Absen:
+                            </label>
+                            <input type="number" id="studentAbsen" required min="1" max="100" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition-all" placeholder="Contoh: 12">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-500 mb-1" for="studentName">
+                                Nama Lengkap Siswa:
+                            </label>
+                            <input type="text" id="studentName" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition-all" placeholder="Contoh: Ahmad Budiman">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-500 mb-1" for="studentPaid">
+                                Jumlah Kas yang Sudah Dibayar (Rp):
+                            </label>
+                            <div class="relative">
+                                <span class="absolute left-3 top-2.5 text-slate-400 text-xs font-medium">Rp</span>
+                                <input type="number" id="studentPaid" min="0" value="0" step="1" class="w-full bg-slate-50 border border-slate-200 rounded-xl pl-9 pr-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition-all" placeholder="0">
+                            </div>
+                        </div>
+
+                        <div class="pt-2 flex gap-2">
+                            <button type="submit" id="btnSubmitForm" class="flex-grow py-2.5 bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs rounded-xl transition-all shadow-md">
+                                <i class="fa-solid fa-user-plus mr-1.5"></i>Tambahkan Siswa
+                            </button>
+                            <button type="button" id="btnCancelEdit" onclick="resetFormState()" class="hidden px-3 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-600 font-semibold text-xs rounded-xl transition-all">
+                                Batal
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Right Panel: Student List Table & Filters -->
+            <div class="lg:col-span-2 space-y-4 flex flex-col">
+                <!-- Toolbar Area -->
+                <div class="bg-white p-4 rounded-2xl border border-slate-100 shadow-sm flex flex-col md:flex-row gap-3 items-center justify-between">
+                    <!-- Search input -->
+                    <div class="relative w-full md:w-72">
+                        <span class="absolute left-3 top-2.5 text-slate-400">
+                            <i class="fa-solid fa-magnifying-glass text-xs"></i>
+                        </span>
+                        <input type="text" id="tableSearch" onkeyup="renderTable()" class="w-full bg-slate-50 border border-slate-200 rounded-xl pl-8 pr-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition-all" placeholder="Cari nama atau absen...">
+                    </div>
+
+                    <!-- Category filter and active count -->
+                    <div class="flex items-center gap-2 w-full md:w-auto justify-end">
+                        <select id="tableFilter" onchange="renderTable()" class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition-all">
+                            <option value="all">Semua Siswa</option>
+                            <option value="lunas">Lunas (Sesuai/Melebihi Target)</option>
+                            <option value="tunggakan">Belum Lunas (Ada Tunggakan)</option>
+                        </select>
+                        <span id="activeFilteredCount" class="text-xs bg-slate-100 text-slate-600 px-2.5 py-1.5 rounded-lg font-bold">
+                            Total: 0 Siswa
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Main Student Records Container -->
+                <div class="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden flex-grow flex flex-col">
+                    <div class="overflow-x-auto w-full">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-50 border-b border-slate-100 text-xs font-bold text-slate-400 uppercase tracking-wider">
+                                    <th class="py-3.5 px-4 text-center w-16">Absen</th>
+                                    <th class="py-3.5 px-4">Nama Siswa / Riwayat Setoran</th>
+                                    <th class="py-3.5 px-4 text-right">Sudah Dibayar</th>
+                                    <th class="py-3.5 px-4 text-right">Tunggakan (Sisa)</th>
+                                    <th class="py-3.5 px-4 text-center">Status</th>
+                                    <th class="py-3.5 px-4 text-center w-36">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="studentTableBody" class="divide-y divide-slate-100 text-sm">
+                                <!-- Student rows will be injected dynamically via JS -->
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Empty state illustration -->
+                    <div id="emptyState" class="hidden py-16 px-4 flex flex-col items-center justify-center text-center space-y-3">
+                        <div class="w-20 h-20 bg-slate-100 rounded-full flex items-center justify-center text-slate-400">
+                            <i class="fa-solid fa-users-slash text-3xl"></i>
+                        </div>
+                        <div class="max-w-xs">
+                            <h4 class="font-bold text-slate-700 text-sm">Tidak Ada Data Siswa</h4>
+                            <p class="text-xs text-slate-400 mt-1">Gunakan form di sebelah kiri untuk memasukkan data siswa pertama Anda.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- VIEW 2: EXPENSES (PENGELUARAN KAS) -->
+        <div id="viewPengeluaran" class="hidden grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <!-- Left side: Record Expense Form -->
+            <div class="space-y-6">
+                <div class="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm space-y-4">
+                    <div class="flex items-center space-x-2 pb-3 border-b border-slate-50">
+                        <i class="fa-solid fa-file-invoice-dollar text-rose-500"></i>
+                        <h4 class="font-bold text-slate-800">Catat Pengeluaran Baru</h4>
+                    </div>
+                    <form id="expenseForm" onsubmit="handleExpenseSubmit(event)" class="space-y-3.5">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-500 mb-1" for="expenseDescription">
+                                Keperluan / Deskripsi Pengeluaran:
+                            </label>
+                            <input type="text" id="expenseDescription" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500 focus:bg-white transition-all" placeholder="Contoh: Beli Spidol & Penghapus">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-500 mb-1" for="expenseAmount">
+                                Nominal Pengeluaran (Rp):
+                            </label>
+                            <div class="relative">
+                                <span class="absolute left-3 top-2.5 text-slate-400 text-xs font-medium">Rp</span>
+                                <input type="number" id="expenseAmount" required min="1" step="1" class="w-full bg-slate-50 border border-slate-200 rounded-xl pl-9 pr-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500 focus:bg-white transition-all" placeholder="0">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-500 mb-1" for="expenseDate">
+                                Tanggal Pengeluaran:
+                            </label>
+                            <input type="date" id="expenseDate" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-rose-500 focus:bg-white transition-all">
+                        </div>
+
+                        <div class="pt-2">
+                            <button type="submit" class="w-full py-2.5 bg-rose-600 hover:bg-rose-700 text-white font-semibold text-xs rounded-xl transition-all shadow-md shadow-rose-100">
+                                <i class="fa-solid fa-paper-plane mr-1.5"></i>Simpan Pengeluaran
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Right side: Expense List Table -->
+            <div class="lg:col-span-2 space-y-4">
+                <div class="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden flex flex-col">
+                    <div class="p-4 border-b border-slate-100 flex justify-between items-center bg-slate-50/50">
+                        <span class="font-bold text-slate-700 text-sm">Riwayat Transaksi Pengeluaran</span>
+                        <span id="activeExpenseCount" class="text-xs bg-rose-50 text-rose-600 px-2.5 py-1 rounded-lg font-bold">Total: 0 Transaksi</span>
+                    </div>
+                    <div class="overflow-x-auto w-full">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-50 border-b border-slate-100 text-xs font-bold text-slate-400 uppercase tracking-wider">
+                                    <th class="py-3.5 px-4">Tanggal</th>
+                                    <th class="py-3.5 px-4">Deskripsi / Keperluan</th>
+                                    <th class="py-3.5 px-4 text-right">Nominal Keluar</th>
+                                    <th class="py-3.5 px-4 text-center w-20">Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody id="expenseTableBody" class="divide-y divide-slate-100 text-sm">
+                                <!-- Dynamic expense logs will be injected here -->
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Expense Empty State -->
+                    <div id="expenseEmptyState" class="hidden py-16 px-4 flex flex-col items-center justify-center text-center space-y-3">
+                        <div class="w-20 h-20 bg-slate-100 rounded-full flex items-center justify-center text-slate-400">
+                            <i class="fa-solid fa-receipt text-3xl"></i>
+                        </div>
+                        <div class="max-w-xs">
+                            <h4 class="font-bold text-slate-700 text-sm">Belum Ada Pengeluaran</h4>
+                            <p class="text-xs text-slate-400 mt-1">Seluruh pengeluaran dana kas kelas akan tercatat rapi di panel tabel ini.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- CUSTOM DIALOGS & MODALS -->
+    
+    <!-- MODAL 1: QUICK PAYMENT (SETOR KAS) -->
+    <div id="paymentModal" class="fixed inset-0 z-50 overflow-y-auto hidden">
+        <div class="flex items-center justify-center min-h-screen px-4 pt-4 pb-20 text-center sm:block sm:p-0">
+            <div class="fixed inset-0 transition-opacity" aria-hidden="true">
+                <div class="absolute inset-0 bg-slate-900/60 backdrop-blur-sm"></div>
+            </div>
+            <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
+
+            <div class="inline-block align-bottom bg-white rounded-2xl text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-md sm:w-full">
+                <div class="bg-white px-6 pt-6 pb-4">
+                    <div class="flex items-center space-x-3 pb-3 border-b border-slate-100">
+                        <div class="p-2.5 bg-emerald-50 text-emerald-600 rounded-xl">
+                            <i class="fa-solid fa-circle-dollar-to-slot text-xl"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-base font-bold text-slate-800" id="paymentModalTitle">Input Setoran Kas</h3>
+                            <p class="text-xs text-slate-400" id="paymentModalSubtitle">Nama Siswa</p>
+                        </div>
+                    </div>
+
+                    <div class="mt-4 space-y-4">
+                        <input type="hidden" id="paymentStudentId">
+                        
+                        <!-- Mini Current Status -->
+                        <div class="bg-slate-50 p-3 rounded-xl flex justify-between text-xs font-semibold text-slate-600">
+                            <div>
+                                <span>Sudah Bayar:</span>
+                                <span id="paymentCurrentPaid" class="block font-bold text-emerald-600 text-sm mt-0.5">Rp 0</span>
+                            </div>
+                            <div class="text-right">
+                                <span>Tunggakan Saat Ini:</span>
+                                <span id="paymentCurrentUnpaid" class="block font-bold text-rose-500 text-sm mt-0.5">Rp 0</span>
+                            </div>
+                        </div>
+
+                        <!-- Add Amount Picker -->
+                        <div>
+                            <label class="block text-xs font-bold text-slate-500 mb-1">Pilih Nominal Bayar Cepat:</label>
+                            <div class="grid grid-cols-3 gap-2">
+                                <button type="button" onclick="setQuickAmount(2000)" class="py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded-xl transition-all">+2rb</button>
+                                <button type="button" onclick="setQuickAmount(5000)" class="py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded-xl transition-all">+5rb</button>
+                                <button type="button" onclick="setQuickAmount(10000)" class="py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded-xl transition-all">+10rb</button>
+                                <button type="button" onclick="setQuickAmount(20000)" class="py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded-xl transition-all">+20rb</button>
+                                <button type="button" onclick="setQuickAmount(50000)" class="py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded-xl transition-all">+50rb</button>
+                                <button type="button" onclick="payOffDebt()" class="py-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-600 font-bold text-xs rounded-xl transition-all">Bayar Lunas</button>
+                            </div>
+                        </div>
+
+                        <!-- Manual Entry -->
+                        <div>
+                            <label class="block text-xs font-bold text-slate-500 mb-1" for="paymentInputManual">Masukkan Nominal Tambahan Setoran (Rp):</label>
+                            <div class="relative">
+                                <span class="absolute left-3 top-2.5 text-slate-400 text-xs font-semibold">Rp</span>
+                                <input type="number" id="paymentInputManual" min="0" value="0" step="1" class="w-full bg-slate-50 border border-slate-200 rounded-xl pl-9 pr-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition-all">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-slate-50 px-6 py-4 flex gap-2 justify-end">
+                    <button type="button" onclick="closePaymentModal()" class="px-4 py-2 bg-slate-200 hover:bg-slate-300 text-slate-700 font-semibold text-xs rounded-xl transition-all">Batal</button>
+                    <button type="button" onclick="submitPaymentForm()" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs rounded-xl shadow-md transition-all">Simpan Transaksi</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 2: DETAIL RIWAYAT SETORAN SISWA -->
+    <div id="historyModal" class="fixed inset-0 z-50 overflow-y-auto hidden">
+        <div class="flex items-center justify-center min-h-screen px-4 text-center sm:block sm:p-0">
+            <div class="fixed inset-0 transition-opacity" aria-hidden="true">
+                <div class="absolute inset-0 bg-slate-900/60 backdrop-blur-sm"></div>
+            </div>
+            <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
+            <div class="inline-block align-bottom bg-white rounded-2xl text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-md sm:w-full">
+                <div class="bg-white p-6">
+                    <div class="flex items-center space-x-3 pb-3 border-b border-slate-100">
+                        <div class="p-2.5 bg-blue-50 text-blue-600 rounded-xl">
+                            <i class="fa-solid fa-clock-rotate-left text-xl"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-base font-bold text-slate-800" id="historyModalTitle">Riwayat Setoran</h3>
+                            <p class="text-xs text-slate-400" id="historyModalSubtitle">Nama Siswa</p>
+                        </div>
+                    </div>
+                    
+                    <div class="mt-4 max-h-60 overflow-y-auto space-y-2.5 pr-1" id="historyTimelineContainer">
+                        <!-- History timeline details dynamically populated -->
+                    </div>
+                </div>
+                <div class="bg-slate-50 px-6 py-4 flex justify-end">
+                    <button type="button" onclick="closeHistoryModal()" class="px-4 py-2 bg-slate-200 hover:bg-slate-300 text-slate-700 font-semibold text-xs rounded-xl transition-all">Tutup Riwayat</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 3: CONFIRMATION DIALOG -->
+    <div id="confirmationModal" class="fixed inset-0 z-50 overflow-y-auto hidden">
+        <div class="flex items-center justify-center min-h-screen px-4 text-center sm:block sm:p-0">
+            <div class="fixed inset-0 transition-opacity" aria-hidden="true">
+                <div class="absolute inset-0 bg-slate-900/60 backdrop-blur-sm"></div>
+            </div>
+            <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
+            <div class="inline-block align-bottom bg-white rounded-2xl text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-md sm:w-full">
+                <div class="bg-white p-6">
+                    <div class="flex items-center space-x-3 pb-3 border-b border-slate-100">
+                        <div class="p-2.5 bg-rose-50 text-rose-600 rounded-xl">
+                            <i class="fa-solid fa-triangle-exclamation text-xl"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-base font-bold text-slate-800" id="confirmModalTitle">Hapus Data</h3>
+                            <p class="text-xs text-slate-400">Konfirmasi tindakan krusial</p>
+                        </div>
+                    </div>
+                    <p id="confirmModalDesc" class="mt-4 text-sm text-slate-500">Apakah Anda yakin ingin melanjutkan tindakan ini?</p>
+                </div>
+                <div class="bg-slate-50 px-6 py-4 flex gap-2 justify-end">
+                    <button type="button" onclick="closeConfirmationModal()" class="px-4 py-2 bg-slate-200 hover:bg-slate-300 text-slate-700 font-semibold text-xs rounded-xl transition-all">Batalkan</button>
+                    <button id="confirmBtnExecute" type="button" class="px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white font-semibold text-xs rounded-xl transition-all shadow-md">Ya, Lanjutkan</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 4: EXPORT / BACKUP -->
+    <div id="exportModal" class="fixed inset-0 z-50 overflow-y-auto hidden">
+        <div class="flex items-center justify-center min-h-screen px-4 text-center sm:block sm:p-0">
+            <div class="fixed inset-0 transition-opacity" aria-hidden="true">
+                <div class="absolute inset-0 bg-slate-900/60 backdrop-blur-sm"></div>
+            </div>
+            <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
+            <div class="inline-block align-bottom bg-white rounded-2xl text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full">
+                <div class="bg-white p-6 space-y-4">
+                    <div class="flex items-center space-x-3 pb-3 border-b border-slate-100">
+                        <div class="p-2.5 bg-indigo-50 text-indigo-600 rounded-xl">
+                            <i class="fa-solid fa-file-export text-xl"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-base font-bold text-slate-800">Cadangkan & Ekspor Data Kas</h3>
+                            <p class="text-xs text-slate-400">Simpan atau salin data Anda ke tempat aman</p>
+                        </div>
+                    </div>
+                    
+                    <div class="space-y-2">
+                        <label class="block text-xs font-bold text-slate-500">Metode 1: Salin Mentah Format JSON (Berguna untuk Memulihkan/Import)</label>
+                        <textarea id="exportRawData" readonly class="w-full bg-slate-50 border border-slate-200 text-slate-600 font-mono text-[10px] p-3 rounded-xl h-24 focus:outline-none"></textarea>
+                        <button onclick="copyRawJSON()" class="w-full py-2 bg-slate-950 hover:bg-slate-800 text-white font-semibold text-xs rounded-xl transition-all">
+                            <i class="fa-solid fa-copy mr-1.5"></i>Salin Teks Cadangan JSON
+                        </button>
+                    </div>
+
+                    <div class="pt-2 border-t border-slate-100 space-y-2">
+                        <label class="block text-xs font-bold text-slate-500">Metode 2: Unduh sebagai Lembar Data CSV (Excel kompatibel)</label>
+                        <button onclick="downloadCSV()" class="w-full py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-xs rounded-xl transition-all shadow-md">
+                            <i class="fa-solid fa-file-csv mr-1.5"></i>Unduh Berkas Excel (.CSV)
+                        </button>
+                    </div>
+                </div>
+                <div class="bg-slate-50 px-6 py-4 flex justify-end">
+                    <button type="button" onclick="closeExportModal()" class="px-4 py-2 bg-slate-200 hover:bg-slate-300 text-slate-700 font-semibold text-xs rounded-xl transition-all">Selesai</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST NOTIFICATIONS CONTAINER -->
+    <div id="toastContainer" class="fixed bottom-6 right-6 z-50 flex flex-col gap-2"></div>
+
+    <!-- FOOTER SECTION -->
+    <footer class="bg-white border-t border-slate-100 py-6 mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between text-xs text-slate-400">
+            <p>&copy; 2026 KasKelas. Dioptimalkan untuk manajemen kas & pengeluaran siswa kelas secara efisien.</p>
+            <p class="mt-2 md:mt-0">Dibuat dengan <i class="fa-solid fa-heart text-rose-500"></i> untuk bendahara kelas handal.</p>
+        </div>
+    </footer>
+
+    <!-- APPLICATION LOGIC IMPLEMENTATION -->
+    <script>
+        // Data State Variables
+        let students = [];
+        let expenses = [];
+        let globalSettings = {
+            hariKas: "Jumat",
+            targetKas: 20000
+        };
+
+        // --- MOCK INITIAL DATA ---
+        const initialMockStudents = [
+            { id: "mock_1", absen: 1, name: "Aisyah Rahmawati", paid: 20000, history: [{ id: "h_1", amount: 20000, date: "2026-06-25T08:15:00.000Z" }] },
+            { id: "mock_2", absen: 2, name: "Bagus Setiawan", paid: 15000, history: [{ id: "h_2", amount: 15000, date: "2026-06-25T09:20:00.000Z" }] },
+            { id: "mock_3", absen: 3, name: "Citra Lestari", paid: 20000, history: [{ id: "h_3", amount: 20000, date: "2026-06-26T10:05:00.000Z" }] },
+            { id: "mock_4", absen: 4, name: "Dani Darmawan", paid: 5000, history: [{ id: "h_4", amount: 5000, date: "2026-06-27T07:45:00.000Z" }] },
+            { id: "mock_5", absen: 5, name: "Eka Prasetya", paid: 0, history: [] }
+        ];
+
+        const initialMockExpenses = [
+            { id: "exp_1", description: "Beli spidol hitam & biru (2 pcs)", amount: 12000, date: "2026-06-26" },
+            { id: "exp_2", description: "Sapu kelas baru", amount: 15000, date: "2026-06-28" }
+        ];
+
+        // --- LIFECYCLE CONTROLLERS ---
+        window.onload = function() {
+            // Set current date input default for expense
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('expenseDate').value = today;
+
+            loadApplicationData();
+            updateDashboardStats();
+            renderTable();
+            renderExpenseTable();
+        };
+
+        // --- LOCAL STORAGE DATA CONTROLLERS ---
+        function loadApplicationData() {
+            const savedStudents = localStorage.getItem('kaskelas_students');
+            const savedExpenses = localStorage.getItem('kaskelas_expenses');
+            const savedSettings = localStorage.getItem('kaskelas_settings');
+
+            if (savedSettings) {
+                globalSettings = JSON.parse(savedSettings);
+                document.getElementById('inputHariKas').value = globalSettings.hariKas;
+                document.getElementById('inputTargetKas').value = globalSettings.targetKas;
+            } else {
+                saveSettingsToLocal();
+            }
+
+            if (savedStudents) {
+                students = JSON.parse(savedStudents);
+                // Fallback history array structure if users have legacy local data
+                students.forEach(s => {
+                    if (!s.history) s.history = [];
+                });
+            } else {
+                students = [...initialMockStudents];
+                saveStudentsToLocal();
+            }
+
+            if (savedExpenses) {
+                expenses = JSON.parse(savedExpenses);
+            } else {
+                expenses = [...initialMockExpenses];
+                saveExpensesToLocal();
+            }
+        }
+
+        function saveStudentsToLocal() {
+            localStorage.setItem('kaskelas_students', JSON.stringify(students));
+        }
+
+        function saveExpensesToLocal() {
+            localStorage.setItem('kaskelas_expenses', JSON.stringify(expenses));
+        }
+
+        function saveSettingsToLocal() {
+            localStorage.setItem('kaskelas_settings', JSON.stringify(globalSettings));
+        }
+
+        // --- UTILITIES / FORMATTERS ---
+        function formatCurrency(amount) {
+            return new Intl.NumberFormat('id-ID', {
+                style: 'currency',
+                currency: 'IDR',
+                maximumFractionDigits: 0
+            }).format(amount);
+        }
+
+        function formatDateTime(isoString) {
+            if (!isoString) return "Belum pernah bayar";
+            const date = new Date(isoString);
+            return date.toLocaleDateString('id-ID', {
+                day: '2-digit',
+                month: 'short',
+                year: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit'
+            }) + " WIB";
+        }
+
+        function formatDateOnly(dateString) {
+            const date = new Date(dateString);
+            return date.toLocaleDateString('id-ID', {
+                day: 'numeric',
+                month: 'long',
+                year: 'numeric'
+            });
+        }
+
+        // --- TOAST NOTIFICATIONS ---
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            
+            let bgClass = "bg-slate-900 text-white";
+            let icon = '<i class="fa-solid fa-circle-info"></i>';
+            if (type === 'success') {
+                bgClass = "bg-emerald-600 text-white shadow-lg shadow-emerald-100";
+                icon = '<i class="fa-solid fa-circle-check"></i>';
+            } else if (type === 'error') {
+                bgClass = "bg-rose-600 text-white shadow-lg shadow-rose-100";
+                icon = '<i class="fa-solid fa-triangle-exclamation"></i>';
+            }
+            
+            toast.className = `${bgClass} flex items-center space-x-2.5 px-4 py-3 rounded-xl text-xs font-semibold shadow-md transition-all duration-300 transform translate-y-2 opacity-0`;
+            toast.innerHTML = `${icon} <span>${message}</span>`;
+            
+            container.appendChild(toast);
+            
+            setTimeout(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            }, 10);
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-[-10px]');
+                setTimeout(() => {
+                    toast.remove();
+                }, 300);
+            }, 3000);
+        }
+
+        // --- TAB SYSTEM ---
+        function switchTab(view) {
+            const viewSiswa = document.getElementById('viewSiswa');
+            const viewPengeluaran = document.getElementById('viewPengeluaran');
+            const tabBtnSiswa = document.getElementById('tabBtnSiswa');
+            const tabBtnPengeluaran = document.getElementById('tabBtnPengeluaran');
+
+            if (view === 'siswa') {
+                viewSiswa.classList.remove('hidden');
+                viewPengeluaran.classList.add('hidden');
+                
+                tabBtnSiswa.className = "px-6 py-3 border-b-2 border-emerald-500 text-emerald-600 font-bold text-sm transition-all flex items-center gap-2";
+                tabBtnPengeluaran.className = "px-6 py-3 border-b-2 border-transparent text-slate-500 hover:text-slate-700 font-semibold text-sm transition-all flex items-center gap-2";
+            } else {
+                viewSiswa.classList.add('hidden');
+                viewPengeluaran.classList.remove('hidden');
+                
+                tabBtnSiswa.className = "px-6 py-3 border-b-2 border-transparent text-slate-500 hover:text-slate-700 font-semibold text-sm transition-all flex items-center gap-2";
+                tabBtnPengeluaran.className = "px-6 py-3 border-b-2 border-rose-500 text-rose-600 font-bold text-sm transition-all flex items-center gap-2";
+            }
+        }
+
+        // --- DASHBOARD CALCULATIONS & RE-RENDERS ---
+        function updateDashboardStats() {
+            let totalPemasukan = 0;
+            let totalUnpaid = 0;
+            const targetPerSiswa = globalSettings.targetKas;
+
+            students.forEach(student => {
+                totalPemasukan += student.paid;
+                const unpaidAmount = Math.max(0, targetPerSiswa - student.paid);
+                totalUnpaid += unpaidAmount;
+            });
+
+            // Calculate total expenses
+            let totalExpensesAmount = 0;
+            expenses.forEach(exp => {
+                totalExpensesAmount += exp.amount;
+            });
+
+            // Active remaining balance
+            const activeBalance = totalPemasukan - totalExpensesAmount;
+
+            const totalTarget = targetPerSiswa * students.length;
+            const progressPercentage = totalTarget > 0 ? Math.round((totalPemasukan / totalTarget) * 100) : 0;
+
+            // DOM Updates
+            document.getElementById('statActiveBalance').innerText = formatCurrency(activeBalance);
+            document.getElementById('statTotalPemasukan').innerText = formatCurrency(totalPemasukan);
+            document.getElementById('statTotalExpenses').innerText = formatCurrency(totalExpensesAmount);
+            document.getElementById('statExpenseCount').innerText = `${expenses.length} Kegiatan`;
+            document.getElementById('statTotalUnpaid').innerText = formatCurrency(totalUnpaid);
+            document.getElementById('statCashDay').innerText = `Hari ${globalSettings.hariKas}`;
+            document.getElementById('statTargetPerSiswa').innerText = formatCurrency(targetPerSiswa);
+
+            // Progress bar
+            const progressContainer = document.getElementById('progressBarContainer');
+            progressContainer.innerHTML = `
+                <div class="flex justify-between font-semibold">
+                    <span>Kas Terkumpul:</span>
+                    <span>${progressPercentage}%</span>
+                </div>
+                <div class="w-full bg-slate-100 rounded-full h-1.5 overflow-hidden">
+                    <div class="bg-amber-500 h-1.5 rounded-full transition-all duration-500" style="width: ${progressPercentage}%"></div>
+                </div>
+            `;
+        }
+
+        // --- ATURAN GLOBAL CONTROLLER ---
+        function saveGlobalSettings() {
+            const selectHari = document.getElementById('inputHariKas').value;
+            const targetNominal = parseInt(document.getElementById('inputTargetKas').value) || 0;
+
+            globalSettings.hariKas = selectHari;
+            globalSettings.targetKas = targetNominal;
+            
+            saveSettingsToLocal();
+            updateDashboardStats();
+            renderTable();
+            showToast("Aturan Kas berhasil diperbarui!", "success");
+        }
+
+        // --- STUDENT RECORD MANAGEMENT ---
+        function renderTable() {
+            const tableBody = document.getElementById('studentTableBody');
+            const emptyState = document.getElementById('emptyState');
+            const searchVal = document.getElementById('tableSearch').value.toLowerCase();
+            const filterVal = document.getElementById('tableFilter').value;
+            const targetPerSiswa = globalSettings.targetKas;
+
+            tableBody.innerHTML = '';
+
+            let filteredStudents = students.filter(student => {
+                const matchesSearch = student.name.toLowerCase().includes(searchVal) || 
+                                      student.absen.toString().includes(searchVal);
+                
+                const unpaidAmount = Math.max(0, targetPerSiswa - student.paid);
+                const isLunas = unpaidAmount === 0;
+
+                if (filterVal === 'lunas') {
+                    return matchesSearch && isLunas;
+                } else if (filterVal === 'tunggakan') {
+                    return matchesSearch && !isLunas;
+                }
+                return matchesSearch;
+            });
+
+            filteredStudents.sort((a, b) => a.absen - b.absen);
+
+            document.getElementById('activeFilteredCount').innerText = `Total: ${filteredStudents.length} Siswa`;
+
+            if (filteredStudents.length === 0) {
+                emptyState.classList.remove('hidden');
+                return;
+            } else {
+                emptyState.classList.add('hidden');
+            }
+
+            filteredStudents.forEach(student => {
+                const unpaid = Math.max(0, targetPerSiswa - student.paid);
+                const isLunas = unpaid === 0;
+
+                // Last Payment details
+                let lastPaymentInfo = "Belum ada transaksi";
+                if (student.history && student.history.length > 0) {
+                    // Sort descending to get the latest payment date
+                    const sortedHistory = [...student.history].sort((a, b) => new Date(b.date) - new Date(a.date));
+                    lastPaymentInfo = `Bayar terakhir: ${formatDateTime(sortedHistory[0].date)}`;
+                }
+
+                let statusBadge = `
+                    <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-100 gap-1">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Lunas
+                    </span>
+                `;
+                if (!isLunas) {
+                    statusBadge = `
+                        <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-bold bg-rose-50 text-rose-700 border border-rose-100 gap-1">
+                            <span class="w-1.5 h-1.5 rounded-full bg-rose-500 animate-pulse"></span> Belum Lunas
+                        </span>
+                    `;
+                }
+
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-slate-50/55 transition-all duration-150';
+                tr.innerHTML = `
+                    <td class="py-3.5 px-4 text-center font-bold text-slate-500">${student.absen}</td>
+                    <td class="py-3.5 px-4 font-semibold text-slate-800">
+                        <div class="font-bold text-slate-800 text-sm">${escapeHtml(student.name)}</div>
+                        <div class="text-[10px] text-slate-400 font-medium flex items-center gap-1 mt-0.5">
+                            <i class="fa-solid fa-clock text-[9px]"></i> ${lastPaymentInfo}
+                        </div>
+                    </td>
+                    <td class="py-3.5 px-4 text-right font-bold text-emerald-600">${formatCurrency(student.paid)}</td>
+                    <td class="py-3.5 px-4 text-right font-bold text-rose-500">${formatCurrency(unpaid)}</td>
+                    <td class="py-3.5 px-4 text-center">${statusBadge}</td>
+                    <td class="py-3.5 px-4 text-center">
+                        <div class="flex items-center justify-center space-x-1">
+                            <button onclick="openPaymentModal('${student.id}')" title="Bayar Kas / Setoran" class="p-1.5 bg-emerald-50 hover:bg-emerald-500 hover:text-white text-emerald-600 rounded-lg transition-all text-xs">
+                                <i class="fa-solid fa-coins"></i>
+                            </button>
+                            <button onclick="openHistoryModal('${student.id}')" title="Lihat Riwayat Transaksi" class="p-1.5 bg-blue-50 hover:bg-blue-500 hover:text-white text-blue-600 rounded-lg transition-all text-xs">
+                                <i class="fa-solid fa-history"></i>
+                            </button>
+                            <button onclick="editStudent('${student.id}')" title="Edit Siswa" class="p-1.5 bg-indigo-50 hover:bg-indigo-500 hover:text-white text-indigo-600 rounded-lg transition-all text-xs">
+                                <i class="fa-solid fa-user-pen"></i>
+                            </button>
+                            <button onclick="triggerDeleteStudent('${student.id}')" title="Hapus Siswa" class="p-1.5 bg-rose-50 hover:bg-rose-500 hover:text-white text-rose-600 rounded-lg transition-all text-xs">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </div>
+                    </td>
+                `;
+                tableBody.appendChild(tr);
+            });
+        }
+
+        function escapeHtml(text) {
+            return text
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+
+        // --- STUDENT ADD / UPDATE SUBMIT ---
+        function handleFormSubmit(e) {
+            e.preventDefault();
+
+            const studentIdInput = document.getElementById('studentEditId').value;
+            const absenVal = parseInt(document.getElementById('studentAbsen').value);
+            const nameVal = document.getElementById('studentName').value.trim();
+            const paidVal = parseInt(document.getElementById('studentPaid').value) || 0;
+
+            const isAbsenTaken = students.some(s => s.absen === absenVal && s.id !== studentIdInput);
+            if (isAbsenTaken) {
+                showToast(`Nomor absen ${absenVal} sudah terdaftar untuk siswa lain!`, 'error');
+                return;
+            }
+
+            const currentTimestamp = new Date().toISOString();
+
+            if (studentIdInput) {
+                // Edit Siswa
+                const studentIndex = students.findIndex(s => s.id === studentIdInput);
+                if (studentIndex !== -1) {
+                    const oldPaid = students[studentIndex].paid;
+                    students[studentIndex].name = nameVal;
+                    students[studentIndex].absen = absenVal;
+                    students[studentIndex].paid = paidVal;
+
+                    // If money increased, log transaction
+                    if (paidVal > oldPaid) {
+                        const addedAmount = paidVal - oldPaid;
+                        students[studentIndex].history.push({
+                            id: 'h_' + Date.now(),
+                            amount: addedAmount,
+                            date: currentTimestamp
+                        });
+                    } else if (paidVal < oldPaid) {
+                        // Reset history on manual balance decrease
+                        students[studentIndex].history = [{
+                            id: 'h_' + Date.now(),
+                            amount: paidVal,
+                            date: currentTimestamp
+                        }];
+                    }
+                    showToast("Informasi siswa berhasil diperbarui!", "success");
+                }
+            } else {
+                // Tambah Siswa Baru
+                const initialHistory = [];
+                if (paidVal > 0) {
+                    initialHistory.push({
+                        id: 'h_' + Date.now(),
+                        amount: paidVal,
+                        date: currentTimestamp
+                    });
+                }
+
+                const newStudent = {
+                    id: 'student_' + Date.now(),
+                    absen: absenVal,
+                    name: nameVal,
+                    paid: paidVal,
+                    history: initialHistory
+                };
+                students.push(newStudent);
+                showToast("Siswa baru berhasil ditambahkan!", "success");
+            }
+
+            saveStudentsToLocal();
+            resetFormState();
+            updateDashboardStats();
+            renderTable();
+        }
+
+        function editStudent(id) {
+            const student = students.find(s => s.id === id);
+            if (!student) return;
+
+            document.getElementById('formSiswaTitle').innerHTML = '<i class="fa-solid fa-user-pen text-indigo-500"></i> Edit Data Siswa';
+            document.getElementById('studentEditId').value = student.id;
+            document.getElementById('studentAbsen').value = student.absen;
+            document.getElementById('studentName').value = student.name;
+            document.getElementById('studentPaid').value = student.paid;
+
+            const btnSubmit = document.getElementById('btnSubmitForm');
+            btnSubmit.className = "flex-grow py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-xs rounded-xl transition-all shadow-md";
+            btnSubmit.innerHTML = '<i class="fa-solid fa-floppy-disk mr-1.5"></i>Simpan Perubahan';
+
+            document.getElementById('btnCancelEdit').classList.remove('hidden');
+            document.getElementById('studentForm').scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+
+        function resetFormState() {
+            document.getElementById('formSiswaTitle').innerHTML = '<i class="fa-solid fa-user-plus text-emerald-500"></i> Tambah Data Siswa';
+            document.getElementById('studentEditId').value = '';
+            document.getElementById('studentAbsen').value = '';
+            document.getElementById('studentName').value = '';
+            document.getElementById('studentPaid').value = '0';
+
+            const btnSubmit = document.getElementById('btnSubmitForm');
+            btnSubmit.className = "flex-grow py-2.5 bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs rounded-xl transition-all shadow-md";
+            btnSubmit.innerHTML = '<i class="fa-solid fa-user-plus mr-1.5"></i>Tambahkan Siswa';
+
+            document.getElementById('btnCancelEdit').classList.add('hidden');
+        }
+
+        // --- EXPENSES (PENGELUARAN KAS) OPERATIONS ---
+        function handleExpenseSubmit(e) {
+            e.preventDefault();
+
+            const descriptionInput = document.getElementById('expenseDescription').value.trim();
+            const amountInput = parseInt(document.getElementById('expenseAmount').value) || 0;
+            const dateInput = document.getElementById('expenseDate').value;
+
+            // Check if active balance has enough cash
+            let totalCollected = 0;
+            students.forEach(s => totalCollected += s.paid);
+            
+            let totalExpenses = 0;
+            expenses.forEach(ex => totalExpenses += ex.amount);
+
+            const activeBalance = totalCollected - totalExpenses;
+
+            if (amountInput > activeBalance) {
+                showToast(`Gagal mencatat! Saldo kas tidak mencukupi (Saldo: ${formatCurrency(activeBalance)}).`, 'error');
+                return;
+            }
+
+            const newExpense = {
+                id: 'exp_' + Date.now(),
+                description: descriptionInput,
+                amount: amountInput,
+                date: dateInput
+            };
+
+            expenses.push(newExpense);
+            saveExpensesToLocal();
+            updateDashboardStats();
+            renderExpenseTable();
+
+            // Clear Expense input
+            document.getElementById('expenseDescription').value = '';
+            document.getElementById('expenseAmount').value = '';
+            
+            showToast("Transaksi pengeluaran berhasil disimpan!", "success");
+        }
+
+        function renderExpenseTable() {
+            const tableBody = document.getElementById('expenseTableBody');
+            const emptyState = document.getElementById('expenseEmptyState');
+
+            tableBody.innerHTML = '';
+
+            // Sort expenses by date descending
+            expenses.sort((a, b) => new Date(b.date) - new Date(a.date));
+
+            document.getElementById('activeExpenseCount').innerText = `Total: ${expenses.length} Transaksi`;
+
+            if (expenses.length === 0) {
+                emptyState.classList.remove('hidden');
+                return;
+            } else {
+                emptyState.classList.add('hidden');
+            }
+
+            expenses.forEach(exp => {
+                const tr = document.createElement('tr');
+                tr.className = 'hover:bg-slate-50/55 transition-all duration-150';
+                tr.innerHTML = `
+                    <td class="py-3.5 px-4 text-slate-500 font-bold whitespace-nowrap">${formatDateOnly(exp.date)}</td>
+                    <td class="py-3.5 px-4 font-semibold text-slate-800">${escapeHtml(exp.description)}</td>
+                    <td class="py-3.5 px-4 text-right font-bold text-rose-500">${formatCurrency(exp.amount)}</td>
+                    <td class="py-3.5 px-4 text-center">
+                        <button onclick="triggerDeleteExpense('${exp.id}')" title="Hapus Pengeluaran" class="p-1.5 bg-rose-50 hover:bg-rose-500 hover:text-white text-rose-600 rounded-lg transition-all text-xs">
+                            <i class="fa-solid fa-trash-can"></i>
+                        </button>
+                    </td>
+                `;
+                tableBody.appendChild(tr);
+            });
+        }
+
+        function triggerDeleteExpense(id) {
+            const expense = expenses.find(e => e.id === id);
+            if (!expense) return;
+
+            openConfirmationModal(
+                "Batalkan Pengeluaran",
+                `Apakah Anda yakin ingin membatalkan/menghapus pengeluaran "<strong>${escapeHtml(expense.description)}</strong>" sebesar ${formatCurrency(expense.amount)}? Saldo kas aktif akan disesuaikan kembali.`,
+                function() {
+                    expenses = expenses.filter(e => e.id !== id);
+                    saveExpensesToLocal();
+                    updateDashboardStats();
+                    renderExpenseTable();
+                    closeConfirmationModal();
+                    showToast("Catatan pengeluaran berhasil dihapus.", "success");
+                }
+            );
+        }
+
+        // --- INDIVIDUAL STUDENT TRANS LOG (RIWAYAT) ---
+        function openHistoryModal(studentId) {
+            const student = students.find(s => s.id === studentId);
+            if (!student) return;
+
+            document.getElementById('historyModalSubtitle').innerText = student.name;
+            const container = document.getElementById('historyTimelineContainer');
+            container.innerHTML = '';
+
+            const studentHistory = student.history || [];
+
+            if (studentHistory.length === 0) {
+                container.innerHTML = `
+                    <div class="py-8 text-center text-xs text-slate-400 space-y-2">
+                        <i class="fa-solid fa-clipboard-question text-2xl"></i>
+                        <p>Belum ada riwayat transaksi kas untuk siswa ini.</p>
+                    </div>
+                `;
+            } else {
+                // Sort descending date
+                const sortedLogs = [...studentHistory].sort((a, b) => new Date(b.date) - new Date(a.date));
+                
+                sortedLogs.forEach(log => {
+                    const row = document.createElement('div');
+                    row.className = "flex justify-between items-center p-3 bg-slate-50 hover:bg-slate-100/80 rounded-xl border border-slate-100 transition-all text-xs";
+                    row.innerHTML = `
+                        <div class="space-y-0.5">
+                            <div class="font-bold text-slate-700">Setoran Kas Bertambah</div>
+                            <div class="text-[10px] text-slate-400 font-medium">${formatDateTime(log.date)}</div>
+                        </div>
+                        <div class="font-extrabold text-emerald-600">+${formatCurrency(log.amount)}</div>
+                    `;
+                    container.appendChild(row);
+                });
+            }
+
+            document.getElementById('historyModal').classList.remove('hidden');
+        }
+
+        function closeHistoryModal() {
+            document.getElementById('historyModal').classList.add('hidden');
+        }
+
+        // --- SETORAN KAS QUICK FORM CONTROLLER ---
+        function openPaymentModal(studentId) {
+            const student = students.find(s => s.id === studentId);
+            if (!student) return;
+
+            const targetPerSiswa = globalSettings.targetKas;
+            const currentUnpaid = Math.max(0, targetPerSiswa - student.paid);
+
+            document.getElementById('paymentStudentId').value = student.id;
+            document.getElementById('paymentModalTitle').innerText = `Setoran Kas untuk Absen ${student.absen}`;
+            document.getElementById('paymentModalSubtitle').innerText = student.name;
+            document.getElementById('paymentCurrentPaid').innerText = formatCurrency(student.paid);
+            document.getElementById('paymentCurrentUnpaid').innerText = formatCurrency(currentUnpaid);
+            document.getElementById('paymentInputManual').value = 0;
+
+            document.getElementById('paymentModal').classList.remove('hidden');
+        }
+
+        function closePaymentModal() {
+            document.getElementById('paymentModal').classList.add('hidden');
+        }
+
+        function setQuickAmount(amount) {
+            const manualInput = document.getElementById('paymentInputManual');
+            manualInput.value = parseInt(manualInput.value || 0) + amount;
+        }
+
+        function payOffDebt() {
+            const studentId = document.getElementById('paymentStudentId').value;
+            const student = students.find(s => s.id === studentId);
+            if (!student) return;
+
+            const targetPerSiswa = globalSettings.targetKas;
+            const unpaid = Math.max(0, targetPerSiswa - student.paid);
+
+            document.getElementById('paymentInputManual').value = unpaid;
+        }
+
+        function submitPaymentForm() {
+            const studentId = document.getElementById('paymentStudentId').value;
+            const setoranVal = parseInt(document.getElementById('paymentInputManual').value) || 0;
+
+            if (setoranVal <= 0) {
+                showToast("Nominal setoran kas harus lebih besar dari Rp 0", "error");
+                return;
+            }
+
+            const studentIndex = students.findIndex(s => s.id === studentId);
+            if (studentIndex !== -1) {
+                // Record timestamped log inside student
+                if (!students[studentIndex].history) {
+                    students[studentIndex].history = [];
+                }
+                
+                students[studentIndex].paid += setoranVal;
+                
+                students[studentIndex].history.push({
+                    id: 'h_' + Date.now(),
+                    amount: setoranVal,
+                    date: new Date().toISOString()
+                });
+                
+                saveStudentsToLocal();
+                updateDashboardStats();
+                renderTable();
+                closePaymentModal();
+                showToast(`Setoran sebesar ${formatCurrency(setoranVal)} berhasil dicatat untuk ${students[studentIndex].name}!`, "success");
+            }
+        }
+
+        // --- DELETIONS & RESET CONFIRMATIONS ---
+        function triggerDeleteStudent(id) {
+            const student = students.find(s => s.id === id);
+            if (!student) return;
+
+            openConfirmationModal(
+                "Hapus Data Siswa",
+                `Apakah Anda yakin ingin menghapus data <strong>${escapeHtml(student.name)}</strong> (Absen: ${student.absen})? Semua catatan pemasukan dan riwayat setoran siswa ini akan ikut terhapus permanen.`,
+                function() {
+                    students = students.filter(s => s.id !== id);
+                    saveStudentsToLocal();
+                    updateDashboardStats();
+                    renderTable();
+                    closeConfirmationModal();
+                    showToast("Siswa berhasil dihapus dari daftar.", "success");
+                }
+            );
+        }
+
+        let pendingConfirmCallback = null;
+
+        function openConfirmationModal(title, description, onConfirm) {
+            document.getElementById('confirmModalTitle').innerText = title;
+            document.getElementById('confirmModalDesc').innerHTML = description;
+            pendingConfirmCallback = onConfirm;
+
+            const btnExecute = document.getElementById('confirmBtnExecute');
+            btnExecute.onclick = function() {
+                if (pendingConfirmCallback) {
+                    pendingConfirmCallback();
+                }
+            };
+
+            document.getElementById('confirmationModal').classList.remove('hidden');
+        }
+
+        function closeConfirmationModal() {
+            document.getElementById('confirmationModal').classList.add('hidden');
+            pendingConfirmCallback = null;
+        }
+
+        function triggerResetConfirmation() {
+            openConfirmationModal(
+                "Reset Semua Data Kas & Pengeluaran",
+                "Apakah Anda yakin ingin melakukan reset total? Semua data siswa, nominal bayar, riwayat pengeluaran, tunggakan, dan pengaturan hari kas akan dikembalikan ke kondisi awal (Data Contoh).",
+                function() {
+                    students = [...initialMockStudents];
+                    expenses = [...initialMockExpenses];
+                    globalSettings = {
+                        hariKas: "Jumat",
+                        targetKas: 20000
+                    };
+                    saveStudentsToLocal();
+                    saveExpensesToLocal();
+                    saveSettingsToLocal();
+                    
+                    document.getElementById('inputHariKas').value = globalSettings.hariKas;
+                    document.getElementById('inputTargetKas').value = globalSettings.targetKas;
+
+                    updateDashboardStats();
+                    renderTable();
+                    renderExpenseTable();
+                    closeConfirmationModal();
+                    showToast("Semua data berhasil di-reset ke data contoh awal.", "success");
+                }
+            );
+        }
+
+        // --- DATA BACKUP & EXPORTS (UPGRADED) ---
+        function openExportModal() {
+            const dataToExport = {
+                settings: globalSettings,
+                students: students,
+                expenses: expenses
+            };
+            document.getElementById('exportRawData').value = JSON.stringify(dataToExport, null, 2);
+            document.getElementById('exportModal').classList.remove('hidden');
+        }
+
+        function closeExportModal() {
+            document.getElementById('exportModal').classList.add('hidden');
+        }
+
+        function copyRawJSON() {
+            const textarea = document.getElementById('exportRawData');
+            textarea.select();
+            textarea.setSelectionRange(0, 99999);
+
+            try {
+                document.execCommand('copy');
+                showToast("JSON Data disalin ke clipboard!", "success");
+            } catch (err) {
+                showToast("Gagal menyalin, silakan pilih teks secara manual.", "error");
+            }
+        }
+
+        function downloadCSV() {
+            const targetPerSiswa = globalSettings.targetKas;
+            
+            let csvContent = "data:text/csv;charset=utf-8,";
+            
+            // Student list sheet section
+            csvContent += "=== DATA KAS SISWA ===\n";
+            csvContent += "Nomor Absen,Nama Siswa,Kas Terbayar (Rp),Sisa Tunggakan (Rp),Target Kas (Rp)\n";
+            
+            students.forEach(student => {
+                const unpaid = Math.max(0, targetPerSiswa - student.paid);
+                const escapedName = `"${student.name.replace(/"/g, '""')}"`;
+                csvContent += `${student.absen},${escapedName},${student.paid},${unpaid},${targetPerSiswa}\n`;
+            });
+
+            // Expense log section
+            csvContent += "\n=== CATATAN PENGELUARAN ===\n";
+            csvContent += "Tanggal,Keperluan / Deskripsi,Nominal Keluar (Rp)\n";
+
+            expenses.forEach(exp => {
+                const escapedDesc = `"${exp.description.replace(/"/g, '""')}"`;
+                csvContent += `${exp.date},${escapedDesc},${exp.amount}\n`;
+            });
+
+            const encodedUri = encodeURI(csvContent);
+            const link = document.createElement("a");
+            link.setAttribute("href", encodedUri);
+            link.setAttribute("download", `Data_Kas_dan_Pengeluaran_Kelas_${globalSettings.hariKas}.csv`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            
+            showToast("Berkas CSV Berhasil Diunduh!", "success");
+        }
+    </script>
+</body>
+</html>
